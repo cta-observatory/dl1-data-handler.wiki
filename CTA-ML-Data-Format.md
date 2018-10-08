@@ -1,8 +1,20 @@
 # File Structure
 
+All files processed using ImageExtractor follow a common internal structure comprising Tables and 
+
+
+
+* 
+
 # Data Fields
 
+Below is a full description of all of the data fields stored in output files (both as attributes and Table columns).
+
 ## File (super-run) Properties:
+
+These properties describe all events in a collection of runs from the same production, with the same primary particle type, zenith angle, azimuth angle, and simulated/processed to HDF5 in a single production (using common versions of ImageExtractor, ctapipe, simtelarray, and CORSIKA). They are stored as user attributes of the root node of each PyTables (.h5) file. 
+
+NOTE: Some fields are present in the output files but not yet processed from the data files, which is indicated by "Status" below. 
 
 | Data Field                         | Attribute Name     | Datatype              | Units | Status | Example                                                                            |
 |------------------------------------|--------------------|-----------------------|-------|--------|------------------------------------------------------------------------------------|
@@ -23,3 +35,29 @@
 | Source Spectral Index              | spectral_index     | float64               |       |        |                                                                                    |
 | Minimum (Simulated) Primary Energy | E_min              | float64               | TeV   | X      |                                                                                    |
 | Maximum (Simulated) Primary Energy | E_max              | float64               | TeV   | X      |                                                                                    |
+
+## Array_Info Table
+
+The Array_Info table contains all information pertaining to the layout of the (sub)array corresponding to the data in the file. It describes the telescope ids, types, and positions of each telescope in the array.
+
+
+
+## Telescope_Info Table
+
+The Telescope_Info table contains all information about telescope types and their characteristics.
+
+
+
+## Event_Info Table
+
+The Event_Info table contains a record for each event in the dataset and various characteristics of the event (many from the MC simulation data). 
+
+## Image Tables
+
+The image tables correspond each to one telescope (when processed in the 'tel_id' storage mode) or one telescope type (when processed in the 'tel_type' storage mode). They contain the actual data/images (both of integrated charge and peak arrival time) for each telescope for each event. They also contain an index column which maps them back to an event in the Event_info table. The first entry in each image table (index 0) is a blank image provided as a placeholder and does not correspond to a real event.
+
+| Data Field                   | Column Name      | Data Type             | Units            | Shape                    | Example        |
+|------------------------------|------------------|-----------------------|------------------|--------------------------|----------------|
+| Event Index                  | event_index      | int32                 | index            |                          | 5              |
+| Image (integrated charge)    | image_charge     | NumPy Array (float32) | calibrated couns | See Telescope Type table | [0.718...,...] |
+| Image (peak arrival channel) | image_peak_times | NumPy Array (float32) | channel num.     | See Telescope Type table | [34.,...]      |
