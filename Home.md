@@ -1,1 +1,1 @@
-Welcome to the image-extractor wiki!
+Additional documentation for image-extractor.
