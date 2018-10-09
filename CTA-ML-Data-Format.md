@@ -46,15 +46,15 @@ NOTE: Some fields are present in the output files but not yet processed from the
 | ctapipe Version                    | ctapipe_ver        | string                |       |        | 0.5.3post40                                                                        |
 | Site Array                         | prod_site_array    |                       |       | X      |                                                                                    |
 | Site Sub-array                     | prod_site_subarray |                       |       | X      |                                                                                    |
-| Site Magnetic Field                | prod_site_B_field  | Python                | T     | X      |                                                                                    |
+| Site Magnetic Field                | prod_site_B_field  |                       | T     | X      |                                                                                    |
 | Site Altitude                      | prod_site_alt      |                       | m     | X      |                                                                                    |
-| Site Coordinates                   | prod_site_coord    | Python list (float64) | deg   | X      |                                                                                    |
+| Site Coordinates                   | prod_site_coord    |                       | deg   | X      |                                                                                    |
 | View Cone                          | view_cone          |                       | sr    | X      |                                                                                    |
 | Zenith Angle                       | zenith             | float64               | rad   |        | 1.22173                                                                            |
 | Azimuth Angle                      | azimuth            | float64               | rad   |        | 0.0                                                                                |
 | Source Spectral Index              | spectral_index     | float64               |       |        |                                                                                    |
-| Minimum (Simulated) Primary Energy | E_min              | float64               | TeV   | X      |                                                                                    |
-| Maximum (Simulated) Primary Energy | E_max              | float64               | TeV   | X      |                                                                                    |
+| Minimum (Simulated) Primary Energy | E_min              |                       | TeV   | X      |                                                                                    |
+| Maximum (Simulated) Primary Energy | E_max              |                       | TeV   | X      |                                                                                    |
 
 ## Array_Info Table
 
