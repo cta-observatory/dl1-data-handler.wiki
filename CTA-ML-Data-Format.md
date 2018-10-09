@@ -71,7 +71,7 @@ The Array_Info table contains all information pertaining to the layout of the (s
 
 ## Telescope_Info Table
 
-The Telescope_Info table contains all information about telescope types and their characteristics.
+The Telescope_Info table contains all information about telescope types and their characteristics, including their number of pixels and the relative positions of each pixel in the camera, expressed as an array of x and y coordinates. This can be used when reconstructing the image/mapping it to a 2D array.
 
 | Data Field       | Column Name | Data Type | Units | Shape      | Example       |
 |------------------|-------------|-----------|-------|------------|---------------|
@@ -79,13 +79,28 @@ The Telescope_Info table contains all information about telescope types and thei
 | Number of Pixels | num_pixels  | uint32    |       |            | 1855          |
 | Pixel Positions  | pixel_pos   | float32   |       | (2,11328)* | [-0.1022,...] |
 
-* NOTE: The shape of the pixel_pos column is determined by the camera with the largest number of pixels (SCTCam), as the entire column must have a common shape for all rows. Telescope types with fewer than the SCTCam's 11328 pixels have the remainder of their pixel_pos array zero-padded.
+\* NOTE: The shape of the pixel_pos column is determined by the camera with the largest number of pixels (SCTCam), as the entire column must have a common shape for all rows. Telescope types with fewer than the SCTCam's 11328 pixels have the remainder of their pixel_pos array zero-padded.
 
 ## Event_Info Table
 
 The Event_Info table contains a record for each event in the dataset and various characteristics of the event (many from the MC simulation data). 
 
+For the 'tel_type' storage mode, there is one '[]_indices' column for each telescope type and each contains a 1-D array of length corresponding to the number of telescope in the array of that type. They are ordered sequentially by increasing telescope ID. i.e., if there are 4 LSTs in the array with tel_ids 5, 6, 7, and 8, then the 'LST_indices' column will be a 1-D array of length 4. The first position in the array will correspond to the LST w/ tel_id 5, the second to the LST w/ tel_id 6, etc. The value in each array position indicates whether the corresponding telescope triggered (there is a saved image) and, if so, where that image is located in the data file. If the value is 0, then the telescope did not trigger and no image was saved (0 was also set to be the index of a blank/zero-filled image in each image table). If the value is non-zero, then the telescope did trigger and save an image. The number then indicates the row number/index in the corresponding image table (in this case, the 'LST' table) where that image's data can be found.
 
+For the 'tel_id' storage mode the format is similar, except instead of one '[]_indices' column per telescope type, there is one for each telescope/telescope id. Because each telescope ID also has its own image table, the entries in each '[]_indices' column are scalars (not arrays) indicating the index in the corresponding image table where the image can be found. For example, there would be a '50_indices' column corresponding to the telescope with tel_id=50. Each row with a value of 0 in that column would be an event where telescope 50 did not trigger. Each row with a positive index in that column would indicate the row in the '50' table where the saved image data could be found.
+
+| Data Field                             | Column Name  | Data Type | Units | Shape                                 | Example        |
+|----------------------------------------|--------------|-----------|-------|---------------------------------------|----------------|
+| Run ID                                 | run_number   | uint32    |       |                                       | 103            |
+| Event ID                               | event_number | uint32    |       |                                       | 1510           |
+| Primary Particle Type                  | particle_id  | uint8     |       |                                       | 0              |
+| Zenith Angle                           | alt          | float32   | rad   |                                       | 1.157506108    |
+| Azimuth Angle                          | az           | float32   | rad   |                                       | 0.050275001    |
+| Shower core x-position                 | core_x       | float32   | m     |                                       | -511.958618    |
+| Shower core y-position                 | core_y       | float32   | m     |                                       | -169.597915    |
+| Height of first interaction            | h_first_int  | float32   | m     |                                       | 30055.20507    |
+| Simulated (MC) Primary Particle Energy | mc_energy    | float32   | TeV   |                                       | 0.312576383    |
+| Indices of rows in image tables        | []_indices   | int32     |       | See explanation above                 | [0,0,3,4,0...] |
 
 ## Image Tables
 
