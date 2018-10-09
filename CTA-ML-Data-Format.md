@@ -1,12 +1,32 @@
+ImageExtractor receives simulated data (from simtelarray + CORSIKA), loads and calibrates it with ctapipe, then writes it to a custom PyTables HDF5 data format for use with Python-based analysis software. The layout of that output data format is described here.
+
 # File Structure
 
-All files processed using ImageExtractor follow a common internal structure comprising Tables and 
+All files processed using ImageExtractor follow a common internal structure comprising Tables and Folders (at the moment no folders are used). Each output HDF5 file corresponds to 1 or more input data files spanning 1 or more runs with the same settings, as described below [here](##File-(-super-run-)-Properties). In both storage_modes ('tel_type' and 'tel_id'), each .h5 file contains 3 Tables as children of the file root, Telescope_Info, Array_Info, and Event_Info. Their contents are described below in the [Data section](#Data). 
 
+For the 'tel_type' storage mode, there is an additional Table as a child of the file root for each telescope type present in the data (each row in Telescope_Info).
 
+### 'tel_type' Storage Mode
 
-* 
+* '/' [File]
+  * Telescope_Info [Table]
+  * Array_Info [Table]
+  * Event_Info [Table]
+  * {Telescope Type Name} [Table]
+  * ...
 
-# Data Fields
+For the 'tel_id' storage mode, there is an additional Table as a child of the file root for each telescope present in the data (each row in Array_Info).
+
+### 'tel_id' Storage Mode
+
+* '/' [File]
+  * Telescope_Info [Table]
+  * Array_Info [Table]
+  * Event_Info [Table]
+  * {Telescope ID} [Table]
+  * ...
+
+# Data
 
 Below is a full description of all of the data fields stored in output files (both as attributes and Table columns).
 
@@ -59,5 +79,5 @@ The image tables correspond each to one telescope (when processed in the 'tel_id
 | Data Field                   | Column Name      | Data Type             | Units            | Shape                    | Example        |
 |------------------------------|------------------|-----------------------|------------------|--------------------------|----------------|
 | Event Index                  | event_index      | int32                 | index            |                          | 5              |
-| Image (integrated charge)    | image_charge     | NumPy Array (float32) | calibrated couns | See Telescope Type table | [0.718...,...] |
+| Image (integrated charge)    | image_charge     | NumPy Array (float32) | calibrated counts | See Telescope Type table | [0.718...,...] |
 | Image (peak arrival channel) | image_peak_times | NumPy Array (float32) | channel num.     | See Telescope Type table | [34.,...]      |
