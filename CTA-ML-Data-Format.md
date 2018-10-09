@@ -64,7 +64,7 @@ The Array_Info table contains all information pertaining to the layout of the (s
 |-----------------------|---------------------|-----------------------|-------|-------|-----------------|
 | Array Direction (run) | run_array_direction | Numpy Array (float32) | rad   | (2,)  | [0.,1.22173047] |
 | Telescope ID          | tel_id              | uint16                |       |       | 150             |
-| Telescope Type        | tel_type            | string                |       |       | SST:FlashCam    |
+| Telescope Type        | tel_type            | string                |       |       | SST:CHEC        |
 | Telescope x position  | tel_x               | float32               | m     |       | 205.5           |
 | Telescope y position  | tel_y               | float32               | m     |       | 158.8999938     |
 | Telescope z position  | tel_z               | float32               | m     |       | 5.0             |
