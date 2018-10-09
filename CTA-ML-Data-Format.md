@@ -2,7 +2,7 @@ ImageExtractor receives simulated data (from simtelarray + CORSIKA), loads and c
 
 # File Structure
 
-All files processed using ImageExtractor follow a common internal structure comprising Tables and Folders (at the moment no folders are used). Each output HDF5 file corresponds to 1 or more input data files spanning 1 or more runs with the same settings, as described below [here](##File-(-super-run-)-Properties). In both storage_modes ('tel_type' and 'tel_id'), each .h5 file contains 3 Tables as children of the file root, Telescope_Info, Array_Info, and Event_Info. Their contents are described below in the [Data section](#Data). 
+All files processed using ImageExtractor follow a common internal structure comprising Tables and Folders (at the moment no folders are used). Each output HDF5 file corresponds to 1 or more input data files spanning 1 or more runs with the same settings, as described below [here](#file-super-run-properties). In both storage_modes ('tel_type' and 'tel_id'), each .h5 file contains 3 Tables as children of the file root, Telescope_Info, Array_Info, and Event_Info. Their contents are described below in the [Data section](#data). 
 
 For the 'tel_type' storage mode, there is an additional Table as a child of the file root for each telescope type present in the data (each row in Telescope_Info).
 
