@@ -60,17 +60,32 @@ NOTE: Some fields are present in the output files but not yet processed from the
 
 The Array_Info table contains all information pertaining to the layout of the (sub)array corresponding to the data in the file. It describes the telescope ids, types, and positions of each telescope in the array.
 
-
+| Data Field            | Column Name         | Data Type             | Units | Shape | Example         |
+|-----------------------|---------------------|-----------------------|-------|-------|-----------------|
+| Array Direction (run) | run_array_direction | Numpy Array (float32) | rad   | (2,)  | [0.,1.22173047] |
+| Telescope ID          | tel_id              | uint16                |       |       | 150             |
+| Telescope Type        | tel_type            | string                |       |       | SST:FlashCam    |
+| Telescope x position  | tel_x               | float32               | m     |       | 205.5           |
+| Telescope y position  | tel_y               | float32               | m     |       | 158.8999938     |
+| Telescope z position  | tel_z               | float32               | m     |       | 5.0             |
 
 ## Telescope_Info Table
 
 The Telescope_Info table contains all information about telescope types and their characteristics.
 
+| Data Field       | Column Name | Data Type | Units | Shape      | Example       |
+|------------------|-------------|-----------|-------|------------|---------------|
+| Telescope Type   | tel_type    | string    |       |            | LST:LSTCam    |
+| Number of Pixels | num_pixels  | uint32    |       |            | 1855          |
+| Pixel Positions  | pixel_pos   | float32   |       | (2,11328)* | [-0.1022,...] |
 
+* NOTE: The shape of the pixel_pos column is determined by the camera with the largest number of pixels (SCTCam), as the entire column must have a common shape for all rows. Telescope types with fewer than the SCTCam's 11328 pixels have the remainder of their pixel_pos array zero-padded.
 
 ## Event_Info Table
 
 The Event_Info table contains a record for each event in the dataset and various characteristics of the event (many from the MC simulation data). 
+
+
 
 ## Image Tables
 
