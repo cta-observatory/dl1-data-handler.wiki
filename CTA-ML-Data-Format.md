@@ -79,5 +79,5 @@ The image tables correspond each to one telescope (when processed in the 'tel_id
 | Data Field                   | Column Name      | Data Type             | Units            | Shape                    | Example        |
 |------------------------------|------------------|-----------------------|------------------|--------------------------|----------------|
 | Event Index                  | event_index      | int32                 | index            |                          | 5              |
-| Image (integrated charge)    | image_charge     | NumPy Array (float32) | calibrated counts | See Telescope Type table | [0.718...,...] |
-| Image (peak arrival channel) | image_peak_times | NumPy Array (float32) | channel num.     | See Telescope Type table | [34.,...]      |
+| Image (integrated charge)    | image_charge     | NumPy Array (float32) | calibrated counts | See information on Telescope_Info table | [0.718...,...] |
+| Image (peak arrival channel) | image_peak_times | NumPy Array (float32) | channel num.     | See information on Telescope_Info table | [34.,...]      |
