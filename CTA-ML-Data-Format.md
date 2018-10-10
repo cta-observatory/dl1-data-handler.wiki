@@ -133,5 +133,7 @@ A: Work has been done by @morcuended on implementing this in the ctapipe.io.even
 A: Please feel free to add issues or message/email the maintainers of this repository directly if you have other questions.
 
 [Bryan Kim](https://github.com/bryankim96), UCLA
+
 [Daniel Nieto](https://github.com/nietootein), Complutense University of Madrid
+
 [Ari Brill](https://github.com/aribrill), Columbia University
