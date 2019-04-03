@@ -40,8 +40,8 @@ Below is a full description of all of the data fields stored in output files (bo
 
 Groups of input files containing events/runs with common properties (same production, primary particle type, zenith angle, azimuth angle) and processed using the the same software versions (dl1-data-handler, ctapipe, simtelarray, CORSIKA) can be dumped together in a single .h5 output file. Groups of runs/events which satisfy these criteria are called a 'super-run' and these shared properties (which are the same for all events in a file) are stored as user attributes of the file root of each .h5 file. The majority of these fields are read directly from the ctapipe mcheader container. See the ctapipe documentation for details. The fields below are the custom fields added by DL1 Data Handler.
 
-| Data Field                         | Attribute Name     | Datatype              | Units | Example                                                                            |
-|------------------------------------|--------------------|-----------------------|-------|--------|------------------------------------------------------------------------------------|
+| Data Field                         | Attribute Name     | Datatype              | Units | Example                                                                          |
+|------------------------------------|--------------------|-----------------------|-------|--------|
 | List of Source Files (Runs)        | runlist            | Python list (string)  |       |    [gamma_20deg_0deg_srun103-219___cta-prod3_desert-2150m-Paranal-HB9_cone10.h5, ...] |
 | DL1 Data Writer Version             | dl1_data_writer_version | string                |         | 0.7.2                                                                              |
 | ctapipe Version                    | ctapipe_ver        | string                |        | 0.6.2post4                                                                     |
