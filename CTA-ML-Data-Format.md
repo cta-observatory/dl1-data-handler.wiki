@@ -1,12 +1,8 @@
-DL1 Data Handler's writer receives simulated data (from simtelarray + CORSIKA), loads and calibrates it with ctapipe, then writes it to a custom PyTables HDF5 data format for use with Python-based analysis software. The layout of that data format is described here. This information is accurate as of dl1-data-handler v0.7.2.
+DL1 Data Handler's writer receives data via ctapipe event source (currently only SimTelEventSource is used), calibrates and processes it, then writes it to a custom DL1 format for use in ML/image analysis studies. The layout of that data format is described here. The output file format is based on the PyTables table-based structure for HDF5 data. This information is accurate as of dl1-data-handler v0.7.4.
 
 # File Structure
 
-All files produced using DL1 Data Handler's writer follow a common internal structure comprising Tables and Folders (NOTE: at the moment, no folders besides the file root folder are used). Each output HDF5 file corresponds to 1 or more input data files spanning 1 or more runs with the same settings, as described [here](#file-super-run-properties). In both storage modes ('tel_type' and 'tel_id'), each output file contains 3 Tables as children of the file root, Telescope_Type_Information, Array_Information, and Events. Their contents are described below [here](#data). 
-
-### 'tel_type' Storage Mode
-
-For the 'tel_type' storage mode, there is an additional Table as a child of the file root for each telescope type present in the data (each row in Telescope_Type_Information). See the note below regarding naming convention.
+All files produced using DL1 Data Handler's writer follow a common internal structure comprising Tables and Folders (NOTE: at the moment, no folders besides the file root folder are used). Each output HDF5 file corresponds to 1 or more input data files spanning 1 or more runs with the same settings, as described [here](#file-super-run-properties). Each output file contains 3 Tables as children of the file root, Telescope_Type_Information, Array_Information, and Events. If the option to save non-triggered Monte Carlo events is set (save_mc_events), then a 4th table, MC_Events will also be added. Their contents are described below [here](#data). 
 
 * '/' [Folder]
   * Telescope_Type_Information [Table]
@@ -15,16 +11,7 @@ For the 'tel_type' storage mode, there is an additional Table as a child of the 
   * {Telescope Type Name} [Table]
   * ...
 
-### 'tel_id' Storage Mode
-
-For the 'tel_id' storage mode, there is an additional Table as a child of the file root for each telescope present in the data (each row in Array_Information).
-
-* '/' [Folder]
-  * Telescope_Type_Information [Table]
-  * Array_Information [Table]
-  * Events [Table]
-  * {Telescope ID} [Table]
-  * ...
+NOTE: There is one table as a child of the file root for each telescope type present in the data (each row in Telescope_Type_Information). See the note below regarding naming convention.
 
 ### Naming Conventions
 
@@ -38,13 +25,15 @@ Below is a full description of all of the data fields stored in output files (bo
 
 ## File/Super-run Properties:
 
-Groups of input files containing events/runs with common properties (same production, primary particle type, zenith angle, azimuth angle) and processed using the the same software versions (dl1-data-handler, ctapipe, simtelarray, CORSIKA) can be dumped together in a single .h5 output file. Groups of runs/events which satisfy these criteria are called a 'super-run' and these shared properties (which are the same for all events in a file) are stored as user attributes of the file root of each .h5 file. The majority of these fields are read directly from the ctapipe mcheader container. See the ctapipe documentation for details. The fields below are the custom fields added by DL1 Data Handler.
+Groups of input files containing events/runs with common properties (same production, primary particle type, zenith angle, azimuth angle) and processed using the the same software versions (dl1-data-handler, ctapipe, simtelarray, CORSIKA) can be dumped together in a single .h5 output file. Groups of runs/events which satisfy these criteria are called a 'super-run' and these shared properties (which are the same for all events in a file) are stored as user attributes of the file root of each .h5 file. The majority of these fields are read directly from the ctapipe mcheader container. See the ctapipe documentation [here](https://cta-observatory.github.io/ctapipe/_modules/ctapipe/io/containers.html#DataContainer) for details. The fields below are the custom fields (in addition to the MCHeaderContainer) added by DL1 Data Handler.
 
 | Data Field                         | Attribute Name     | Datatype              | Units | Example                                                                          |
 |------------------------------------|--------------------|-----------------------|-------|--------|
 | List of Source Files (Runs)        | runlist            | Python list (string)  |       |    [gamma_20deg_0deg_srun103-219___cta-prod3_desert-2150m-Paranal-HB9_cone10.h5, ...] |
-| DL1 Data Writer Version             | dl1_data_writer_version | string                |         | 0.7.2                                                                              |
-| ctapipe Version                    | ctapipe_ver        | string                |        | 0.6.2post4                                                                     |
+| DL1 Data Handler Version             | dl1_data_handler_version | string                |         | 0.7.2                                                                              |
+| ctapipe Version                    | ctapipe_version        | string                |        | 0.6.2post4                                                                     |
+
+NOTE: All fields are validated as each file is read (to check that all runs being processed share the same super-run properties), with the exception of num_showers, which is summed, and shower_prog_start and detector_prog_start, for which only the first value is recorded.
 
 ## Array_Information Table
 
@@ -95,6 +84,27 @@ When processing data in the 'tel_id' storage mode the format is similar, except 
 | Indices of rows in image tables        | []_indices   | uint32     |       | See explanation above                 | [0,0,3,4,0...] |
 | Number of triggered telescopes of type in event        | []_multiplicity   | uint32     |       | See explanation above                 | 2 |
 
+## MC_Events Table
+
+If the save_mc_events flag is set in the DL1DataWriter constructor, DL1DW will save the properties of each Monte Carlo simulated shower in the input sim telarray file (NOTE: this flag will only work when the input is a sim telarray file), even those which did not trigger the array. This data is not read from the SimTelEventSource in ctapipe, but instead read directly from its underlying Eventio SimTelFile. The structure of this data mirrors that of the Event table, but without the columns related to image indices and multiplicity:
+
+| Data Field                             | Column Name  | Data Type | Units | Shape                                 | Example        |
+|----------------------------------------|--------------|-----------|-------|---------------------------------------|----------------|
+| Run/Observation ID                                 | obs_id | uint32    |       |                                       | 103            |
+| Event ID                               | event_id | uint32    |       |                                       | 1510           |
+| Primary Particle Type                  | shower_primary_id | uint8     |       |                                       | 0              |
+| Zenith Angle                           | alt          | float32   | rad   |                                       | 1.157506108    |
+| Azimuth Angle                          | az           | float32   | rad   |                                       | 0.050275001    |
+| Shower core x-position                 | core_x       | float32   | m     |                                       | -511.958618    |
+| Shower core y-position                 | core_y       | float32   | m     |                                       | -169.597915    |
+| Height of first interaction            | h_first_int  | float32   | m     |                                       | 30055.20507    |
+| Location of shower maximum         | x_max | float32   | m     |                                       | 363.23867 |
+| Simulated (MC) Primary Particle Energy | mc_energy    | float32   | TeV   |                                       | 0.312576383    |
+
+NOTE: Information about all MC showers are recorded, including those which are also saved in the Events table because they triggered the array. Duplicates should be checked by obs_id and run_id.
+
+NOTE: Storing MC event data can lead to significant increases in processing runtime and moderate increases in output file size.
+
 ## Image Tables
 
 The image tables are used to store all of the image data corresponding to one telescope (when processed in the 'tel_id' storage mode) or one telescope type (when processed in the 'tel_type' storage mode). They contain the actual data/images (both of integrated charge and peak arrival time) for each telescope for each event. They also contain an index column which maps them back to an event in the Events table. The first entry in each image table (index 0) is a blank image provided as a placeholder and does not correspond to a real event.
@@ -107,9 +117,6 @@ The image tables are used to store all of the image data corresponding to one te
 
 
 # FAQ:
-
-### Q: Which storage mode ('tel_type' or 'tel_id') is preferred?
-A: Right now we would recommend that you use the 'tel_type' storage mode, as the 'tel_id' mode is comparatively untested and will also result in a much more complex file structure (more tables) when there are large numbers of telescopes in the data. Furthermore, [ctlearn](https://github.com/ctlearn-project/ctlearn)'s DataLoader is currently designed to work only with the 'tel_type' data format and the DL1_ML1 and MLProto datasets available [here](https://forge.in2p3.fr/projects/cta_analysis-and-simulations/wiki/Machine_Learning_for_Event_Reconstruction) are processed in that format.
 
 ### Q: Why isn't event property _____ included in the data format? Can I add _____ ?
 A: When this data format was agreed on, it was decided to first include a list of the most obviously useful parameters for training event reconstruction models (the shower core position/arrival direction, the MC energy, the primary particle id). However, the list is certainly not exhaustive. If you have any suggestions for additional data to include in the output files, write up an issue and we would be happy to discuss including it. If you want to modify the included properties, feel free to fork the code and modify it (and submit a PR if you think the change would be useful to others). 
